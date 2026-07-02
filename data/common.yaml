@@ -1,0 +1,11 @@
+---
+# Example role/profile data - non-secret defaults only.
+# The server_secret MUST come from an encrypted source (hiera-eyaml,
+# vault, etc.) and is deliberately not shown here.
+pangolin::pangolin_version: 'latest'
+pangolin::gerbil_version: 'latest'
+pangolin::traefik_version: 'v3.3'
+pangolin::wireguard_port: 51820
+pangolin::client_port: 21820
+pangolin::manage_docker: true
+pangolin::manage_firewall: true

@@ -1,0 +1,9 @@
+<%- | | -%>
+# Managed by Puppet - module 'pangolin'. Manual edits will be overwritten.
+#
+# Pangolin pushes per-resource routers/services to Traefik dynamically via
+# the `http` provider configured in traefik_config.yml. This file is for
+# any static middlewares/routers you want independent of the dashboard
+# (rare) - left empty by default.
+http:
+  middlewares: {}

@@ -1,0 +1,42 @@
+<%- | String $pangolin_version, String $gerbil_version, String $traefik_version, Integer $wireguard_port | -%>
+# Managed by Puppet - module 'pangolin'. Manual edits will be overwritten.
+services:
+  pangolin:
+    image: fosrl/pangolin:<%= $pangolin_version %>
+    container_name: pangolin
+    restart: unless-stopped
+    volumes:
+      - ./config:/app/config
+
+  gerbil:
+    image: fosrl/gerbil:<%= $gerbil_version %>
+    container_name: gerbil
+    restart: unless-stopped
+    depends_on:
+      - pangolin
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./config/:/var/config
+    ports:
+      - <%= $wireguard_port %>:51820/udp
+      - 443:443
+      - 80:80
+    command:
+      - --reachableAt=http://gerbil:3003
+      - --generateAndSaveKeyTo=/var/config/key
+      - --remoteConfig=http://pangolin:3001/api/v1/gerbil/get-config
+      - --reportBandwidthTo=http://pangolin:3001/api/v1/gerbil/receive-bandwidth
+
+  traefik:
+    image: traefik:<%= $traefik_version %>
+    container_name: traefik
+    restart: unless-stopped
+    network_mode: service:gerbil
+    depends_on:
+      - gerbil
+    command:
+      - --configFile=/etc/traefik/traefik_config.yml
+    volumes:
+      - ./config/traefik:/etc/traefik
+      - ./config/letsencrypt:/letsencrypt
